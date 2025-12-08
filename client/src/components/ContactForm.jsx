@@ -1,6 +1,7 @@
 import { useState } from "react";
 import axios from "axios";
 
+const BACKEND_URL = import.meta.env.VITE_BACKEND_URL || "http://localhost:5000";
 const initialForm = { name: "", email: "", subject: "", message: "" };
 
 const ContactForm = () => {
@@ -17,22 +18,27 @@ const ContactForm = () => {
     setStatus({ type: "", message: "" });
 
     if (!form.name || !form.email || !form.message) {
-      setStatus({ type: "error", message: "Name, email, and message are required." });
+      setStatus({
+        type: "error",
+        message: "Name, email, and message are required.",
+      });
       return;
     }
 
     try {
       setLoading(true);
-      await axios.post("http://localhost:5000/api/contact", form);
+      await axios.post(`${BACKEND_URL}/api/contact`, form);
       setStatus({
         type: "success",
-        message: "Message sent successfully. Thank you for reaching out!"
+        message: "Message sent successfully. Thank you for reaching out!",
       });
       setForm(initialForm);
     } catch (err) {
       setStatus({
         type: "error",
-        message: err.response?.data?.message || "Something went wrong. Please try again."
+        message:
+          err.response?.data?.message ||
+          "Something went wrong. Please try again.",
       });
     } finally {
       setLoading(false);
@@ -40,10 +46,7 @@ const ContactForm = () => {
   };
 
   return (
-    <form
-      onSubmit={handleSubmit}
-      className="glass-card p-5 space-y-4"
-    >
+    <form onSubmit={handleSubmit} className="glass-card p-5 space-y-4">
       <div className="grid md:grid-cols-2 gap-4">
         <div>
           <label className="block text-xs text-slate-300 mb-1">Name</label>
@@ -69,7 +72,9 @@ const ContactForm = () => {
       </div>
 
       <div>
-        <label className="block text-xs text-slate-300 mb-1">Subject (optional)</label>
+        <label className="block text-xs text-slate-300 mb-1">
+          Subject (optional)
+        </label>
         <input
           name="subject"
           value={form.subject}
