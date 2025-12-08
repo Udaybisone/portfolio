@@ -1,5 +1,9 @@
-import nodemailer from "nodemailer";
+import { Resend } from "resend";
 import { generateEmailHTML } from "../utils/emailTemplate.js";
+import dotenv from "dotenv";
+dotenv.config();
+
+const resend = new Resend(process.env.RESEND_API_KEY);
 
 export const createContactMessage = async (req, res, next) => {
   try {
@@ -9,46 +13,25 @@ export const createContactMessage = async (req, res, next) => {
       res.status(400);
       throw new Error("Name, email, and message are required.");
     }
-    // Create transporter
-    const transporter = nodemailer.createTransport({
-      host: process.env.EMAIL_HOST,
-      port: Number(process.env.EMAIL_PORT) || 587,
-      secure: false,
-      auth: {
-        user: process.env.EMAIL_USER,
-        pass: process.env.EMAIL_PASS,
-      },
-    });
 
     const mailSubject = subject
       ? `[Portfolio] ${subject}`
       : "[Portfolio] New contact form message";
 
-    const mailOptions = {
-      from: `"Portfolio – Uday Kumar Bisone" <${process.env.EMAIL_USER}>`,
+    const data = await resend.emails.send({
+      from: "Portfolio Contact <onboarding@resend.dev>",
       to: process.env.EMAIL_TO,
-      replyTo: email,
       subject: mailSubject,
-      text: `
-New message from portfolio contact form:
-
-Name: ${name}
-Email: ${email}
-Subject: ${subject || "N/A"}
-
-Message:
-${message}
-  `.trim(),
       html: generateEmailHTML({ name, email, subject, message }),
-    };
-
-    await transporter.sendMail(mailOptions);
+      reply_to: email,
+    });
 
     res.status(200).json({
       success: true,
       message: "Message sent successfully. I will get back to you soon!",
     });
   } catch (err) {
+    console.error(err);
     next(err);
   }
 };
